@@ -1,0 +1,12 @@
+id,roomId,roomName,capacity,userId,userName,email,start,end
+1,10,Alpha,8,1,Aida,aida@example.com,02.03.2026 10:00,02.03.2026 12:00
+2,10,Alpha,8,2,Bolat,bolat@example.com,02.03.2026 13:00,02.03.2026 13:30
+3,20,Beta,4,1,Aida,aida@example.com,02.03.2026 10:00,02.03.2026 11:30
+
+4,10,Alpha,8,1,Aida,aida@example.com,02.03.2026 14:00
+5,10,Alpha,abc,1,Aida,aida@example.com,02.03.2026 14:00,02.03.2026 15:00
+6,10,Alpha,8,3,Dana,dana.example.com,02.03.2026 14:00,02.03.2026 15:00
+7,10,Alpha,8,1,Aida,aida@example.com,31.02.2026 14:00,31.02.2026 15:00
+8,10,Alpha,8,1,Aida,aida@example.com,02.03.2026 15:00,02.03.2026 14:00
+2,20,Beta,4,2,Bolat,bolat@example.com,02.03.2026 16:00,02.03.2026 17:00
+9,10,Alpha,20,1,Aida,aida@example.com,02.03.2026 18:00,02.03.2026 19:00
