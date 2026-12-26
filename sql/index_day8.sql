@@ -1,21 +1,24 @@
--- 1. Генерируем 200 000 броней, разбросанных по году (приём из темы 8: generate_series)
+-- 1. Добавляем минимум 200 000 броней, разбросанных по году (независимые random() на столбцы)
 INSERT INTO bookings (room_id, user_id, start_time, end_time, status)
 SELECT
-    1 + (g % 4) AS room_id,
-    1 + ((g * 7) % 4) AS user_id,
-    ts AS start_time,
-    ts + ((1 + (g % 4)) * INTERVAL '30 minutes') AS end_time,
-    CASE (g % 10)
-        WHEN 0 THEN 'CANCELLED'
-        WHEN 1 THEN 'PENDING'
-        ELSE 'CONFIRMED'
-    END AS status
+    room_id,
+    user_id,
+    start_time,
+    start_time + (duration_steps * INTERVAL '30 minutes') AS end_time,
+    status
 FROM (
     SELECT
-        g,
+        1 + floor(random() * 4)::int AS room_id,
+        1 + floor(random() * 4)::int AS user_id,
         TIMESTAMP '2026-01-01 08:00:00'
             + (random() * INTERVAL '364 days')
-            + ((g % 24) * INTERVAL '15 minutes') AS ts
+            + (floor(random() * 96)::int * INTERVAL '15 minutes') AS start_time,
+        1 + floor(random() * 4)::int AS duration_steps,
+        CASE floor(random() * 10)::int
+            WHEN 0 THEN 'CANCELLED'
+            WHEN 1 THEN 'PENDING'
+            ELSE 'CONFIRMED'
+        END AS status
     FROM generate_series(1, 200000) AS g
 ) AS s;
 
@@ -23,19 +26,6 @@ FROM (
 ANALYZE bookings;
 
 -- 3. Замер ДО создания индекса: брони комнаты 1 за один день
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, user_id, start_time, end_time, status
-FROM bookings
-WHERE room_id = 1
-  AND start_time >= TIMESTAMP '2026-03-02 00:00:00'
-  AND start_time <  TIMESTAMP '2026-03-03 00:00:00'
-ORDER BY start_time, id;
-
--- 4. Создаём составной индекс (room_id, start_time)
-CREATE INDEX idx_bookings_room_start_time
-ON bookings (room_id, start_time);
-
--- 5. Повторный замер ПОСЛЕ создания индекса
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT id, user_id, start_time, end_time, status
 FROM bookings
@@ -64,6 +54,21 @@ ORDER BY start_time, id;
  Planning Time: 0.121 ms
  Execution Time: 8.750 ms
 */
+
+-- 4. Создаём составной индекс (room_id, start_time)
+CREATE INDEX idx_bookings_room_start_time
+ON bookings (room_id, start_time);
+
+ANALYZE bookings;
+
+-- 5. Повторный замер ПОСЛЕ создания индекса
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, user_id, start_time, end_time, status
+FROM bookings
+WHERE room_id = 1
+  AND start_time >= TIMESTAMP '2026-03-02 00:00:00'
+  AND start_time <  TIMESTAMP '2026-03-03 00:00:00'
+ORDER BY start_time, id;
 
 /*
 План ПОСЛЕ создания индекса:

@@ -101,7 +101,7 @@ WHERE capacity > (
 ORDER BY name;
 
 -- 12
-SELECT DISTINCT u.name AS user_name
+SELECT u.name AS user_name
 FROM users u
 WHERE u.id IN (
     SELECT b.user_id
@@ -114,11 +114,12 @@ ORDER BY u.name;
 -- 13
 SELECT u.name AS user_name
 FROM users u
-WHERE u.id NOT IN (
-    SELECT b.user_id
+WHERE NOT EXISTS (
+    SELECT 1
     FROM bookings b
     JOIN rooms r ON r.id = b.room_id
-    WHERE r.name = 'Gamma'
+    WHERE b.user_id = u.id
+      AND r.name = 'Gamma'
 )
 ORDER BY u.name;
 
@@ -148,3 +149,15 @@ WHERE (b.end_time - b.start_time) > (
     FROM bookings
 )
 ORDER BY b.id;
+
+/*
+Нормализация (часть Г): что пойдёт не так, если добавить в bookings столбец room_name?
+1. Аномалия обновления (рассинхрон): при переименовании комнаты в rooms.name
+   старые записи в bookings.room_name сами не обновятся — room_id и room_name
+   начнут противоречить друг другу.
+2. Аномалия вставки/изменения: в бронь можно записать room_id одной комнаты и
+   room_name другой (или несуществующей), если нет триггера/составного FK.
+3. Лишний объём данных и индексов: дублирование названия комнаты в каждой
+   строке bookings раздувает таблицу и кэш.
+4. Нарушение 3НФ: room_name зависит от room_id, а не от ключа бронирования.
+*/
