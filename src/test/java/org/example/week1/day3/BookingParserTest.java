@@ -51,7 +51,6 @@ class BookingParserTest {
         ParseResult first = parser.parse(CSV);
         ParseResult second = parser.parse(CSV);
 
-        // Брони целиком не сравниваем: в статусе хранится время разбора
         assertEquals(bookingIds(first), bookingIds(second));
         assertEquals(first.errors(), second.errors());
     }

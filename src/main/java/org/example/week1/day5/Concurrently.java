@@ -23,8 +23,6 @@ public final class Concurrently {
         }
         Objects.requireNonNull(task, "task");
 
-        // Потоков должно быть столько же, сколько задач: иначе часть задач
-        // останется в очереди и ready никогда не дойдёт до нуля
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch ready = new CountDownLatch(threads);
         CountDownLatch start = new CountDownLatch(1);
@@ -48,7 +46,6 @@ public final class Concurrently {
             }
             return results;
         } finally {
-            // Именно shutdownNow: прерывает потоки, которые могли остаться ждать start
             pool.shutdownNow();
         }
     }
